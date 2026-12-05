@@ -1077,6 +1077,12 @@ header.pill-navbar {
   border-bottom: none;
 }
 
+.staff-page .shipments-empty {
+  padding: 1.25rem;
+  color: #64748b;
+  text-align: center;
+}
+
 .code-pill {
   display: inline-block;
   background: #fff1f2;

@@ -2,9 +2,13 @@
    API HELPER FUNCTIONS
    =============================== */
 async function fetchAllShipments() {
-  const res = await fetch("/api/shipments");
+  const res = await fetch("/api/shipments", { cache: "no-store" });
   if (!res.ok) {
-    throw new Error("Failed to load shipments from server.");
+    throw new Error(
+      res.status === 401
+        ? "Staff sign-in required. Please sign in again."
+        : `Failed to load shipments from server (${res.status}).`
+    );
   }
   return await res.json();
 }
@@ -134,9 +138,14 @@ if (createShipmentForm) {
         `;
         shipmentsTbody.appendChild(tr);
       });
+      if (shipments.length === 0) {
+        shipmentsTbody.innerHTML = '<tr><td class="shipments-empty" colspan="5">No active shipments.</td></tr>';
+      }
+      shipmentsFeedback.textContent = "";
+      shipmentsFeedback.classList.remove("error");
     } catch (err) {
-      createFeedback.textContent = "Could not load shipments from database.";
-      createFeedback.classList.add("error");
+      shipmentsFeedback.textContent = `Could not load Active Shipments: ${err.message}`;
+      shipmentsFeedback.classList.add("error");
     }
   }
 
