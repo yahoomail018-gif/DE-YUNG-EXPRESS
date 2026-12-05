@@ -3,10 +3,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials, SecurityScopes
 from pydantic import BaseModel
+import secrets
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "tracking.db"
@@ -248,5 +251,19 @@ def add_tracking_event(tracking_id: str, payload: EventCreate):
         ).fetchone()
         return format_shipment(conn, updated_row)
 
+
+security = HTTPBasic()
+
+@app.get("/admin.html")
+def open_admin(credentials: HTTPBasicCredentials = Depends(security)):
+    valid_user = secrets.compare_digest(credentials.username, "kcee")
+    valid_pass = secrets.compare_digest(credentials.password, "055012")
+    if not (valid_user and valid_pass):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unauthorized",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return FileResponse("static/admin.html")
 
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
