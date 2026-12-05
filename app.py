@@ -81,18 +81,18 @@ def init_db() -> None:
                     "DYE-1001",
                     "De Yung",
                     "Chidi Eze",
-                    "Nsukka, Enugu",
-                    "Victoria Island, Lagos",
+                    "London, United Kingdom",
+                    "Singapore",
                     "1x Parcel Box (Documents & Samples)",
                     "In Transit",
-                    "Enugu Hub",
+                    "Global Air & Sea Freight Hub",
                     now,
                 ),
             )
             sample_events = [
-                ("Order Created", "Nsukka Dispatch Office", "Waybill generated and label attached.", now),
-                ("Picked Up", "Nsukka Dispatch Office", "Collected by De Yung Express rider.", now),
-                ("In Transit", "Enugu Hub", "Dispatched on linehaul toward Lagos.", now),
+                ("Order Created", "International Dispatch Office", "Waybill generated and label attached.", now),
+                ("Picked Up", "International Dispatch Office", "Collected by De Yung Express courier.", now),
+                ("In Transit", "Global Air & Sea Freight Hub", "Dispatched on international linehaul toward destination.", now),
             ]
             for status, loc, note, ts in sample_events:
                 conn.execute(
