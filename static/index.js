@@ -85,7 +85,7 @@ if (trackForm) {
 
       if (!match) {
         resultCard.classList.add("hidden");
-        errorMessage.textContent = `No shipment found for "${query}". Try DYE-1001 or create one in the Staff Portal.`;
+        errorMessage.textContent = `No shipment found for "${query}". Create one in the Staff Portal.`;
         errorMessage.classList.remove("hidden");
         return;
       }

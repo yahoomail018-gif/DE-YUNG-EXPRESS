@@ -5,7 +5,7 @@ import sqlite3
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi.staticfiles import StaticFiles
 from fastapi import Depends, FastAPI, HTTPException, Request, status
@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "tracking.db"
+DATABASE_URL = os.environ.get("DATABASE_URL")
 STATIC_DIR = BASE_DIR / "static"
 STAFF_PASSCODE = os.environ.get("STAFF_PASSCODE") or "055012"
 STAFF_SESSION_COOKIE = "staff_session"
@@ -30,13 +31,57 @@ app.add_middleware(
 )
 
 
-def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+class DatabaseConnection:
+    def __init__(self) -> None:
+        self._is_postgres = bool(DATABASE_URL)
+        self._cursor_factory: Any = None
+
+        if self._is_postgres:
+            try:
+                import psycopg2
+                from psycopg2.extras import RealDictCursor
+            except ImportError as exc:
+                raise RuntimeError(
+                    "DATABASE_URL is set, but psycopg2-binary is not installed."
+                ) from exc
+
+            database_url = DATABASE_URL or ""
+            if database_url.startswith("postgres://"):
+                database_url = "postgresql://" + database_url[len("postgres://") :]
+            self._connection: Any = psycopg2.connect(database_url)
+            self._cursor_factory = RealDictCursor
+        else:
+            self._connection = sqlite3.connect(DB_PATH)
+            self._connection.row_factory = sqlite3.Row
+
+    def execute(self, query: str, parameters: tuple = ()) -> Any:
+        if self._is_postgres:
+            cursor = self._connection.cursor(cursor_factory=self._cursor_factory)
+            cursor.execute(query.replace("?", "%s"), parameters)
+            return cursor
+        return self._connection.execute(query, parameters)
+
+    def __enter__(self) -> "DatabaseConnection":
+        return self
+
+    def __exit__(self, exc_type: Any, *_: Any) -> None:
+        try:
+            if exc_type is None:
+                self._connection.commit()
+            else:
+                self._connection.rollback()
+        finally:
+            self._connection.close()
+
+
+def get_db() -> DatabaseConnection:
+    return DatabaseConnection()
 
 
 def init_db() -> None:
+    event_id_type = (
+        "BIGSERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    )
     with get_db() as conn:
         conn.execute(
             """
@@ -54,9 +99,9 @@ def init_db() -> None:
             """
         )
         conn.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS tracking_events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {event_id_type},
                 tracking_id TEXT NOT NULL,
                 status TEXT NOT NULL,
                 location TEXT NOT NULL,
@@ -66,43 +111,6 @@ def init_db() -> None:
             )
             """
         )
-
-        count = conn.execute("SELECT COUNT(*) AS cnt FROM shipments").fetchone()["cnt"]
-        if count == 0:
-            now = datetime.now().strftime("%Y-%m-%d %H:%M")
-            conn.execute(
-                """
-                INSERT INTO shipments (
-                    tracking_id, sender, receiver, origin, destination,
-                    description, current_status, last_location, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    "DYE-1001",
-                    "De Yung",
-                    "Chidi Eze",
-                    "London, United Kingdom",
-                    "Singapore",
-                    "1x Parcel Box (Documents & Samples)",
-                    "In Transit",
-                    "Global Air & Sea Freight Hub",
-                    now,
-                ),
-            )
-            sample_events = [
-                ("Order Created", "International Dispatch Office", "Waybill generated and label attached.", now),
-                ("Picked Up", "International Dispatch Office", "Collected by De Yung Express courier.", now),
-                ("In Transit", "Global Air & Sea Freight Hub", "Dispatched on international linehaul toward destination.", now),
-            ]
-            for status, loc, note, ts in sample_events:
-                conn.execute(
-                    """
-                    INSERT INTO tracking_events (tracking_id, status, location, note, timestamp)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    ("DYE-1001", status, loc, note, ts),
-                )
-
 
 init_db()
 
@@ -169,7 +177,7 @@ def require_staff(request: Request) -> None:
         )
 
 
-def format_shipment(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
+def format_shipment(conn: DatabaseConnection, row: Any) -> dict:
     events_rows = conn.execute(
         """
         SELECT status, location, note, timestamp
@@ -193,7 +201,7 @@ def format_shipment(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
     }
 
 
-def generate_unique_code(conn: sqlite3.Connection) -> str:
+def generate_unique_code(conn: DatabaseConnection) -> str:
     rows = conn.execute("SELECT tracking_id FROM shipments").fetchall()
     used = {r["tracking_id"].upper() for r in rows}
     num = 1002 + len(used)
@@ -208,7 +216,9 @@ def generate_unique_code(conn: sqlite3.Connection) -> str:
 def list_shipments(response: Response, _: None = Depends(require_staff)):
     response.headers["Cache-Control"] = "no-store"
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM shipments ORDER BY rowid DESC").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM shipments ORDER BY created_at DESC, tracking_id DESC"
+        ).fetchall()
         return [format_shipment(conn, r) for r in rows]
 
 
