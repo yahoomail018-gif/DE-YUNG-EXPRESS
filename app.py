@@ -374,6 +374,15 @@ def staff_logout(request: Request):
     return response
 
 
+@app.get("/favicon.png", include_in_schema=False)
+def favicon():
+    return FileResponse(
+        BASE_DIR / "image" / "favicon.png",
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 @app.get("/admin.html")
 def open_admin(request: Request):
     if not has_valid_staff_session(request):
