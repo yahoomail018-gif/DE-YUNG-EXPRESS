@@ -1,19 +1,24 @@
+import hashlib
+import hmac
+import os
 import sqlite3
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 from fastapi.staticfiles import StaticFiles
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials, SecurityScopes
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel
-import secrets
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "tracking.db"
 STATIC_DIR = BASE_DIR / "static"
+STAFF_PASSCODE = os.environ.get("STAFF_PASSCODE") or "MY_SECRET_PASSCODE"
+STAFF_SESSION_COOKIE = "staff_session"
+STAFF_SESSION_MAX_AGE = 8 * 60 * 60
 
 app = FastAPI(title="De Yung Express Worldwide API")
 
@@ -117,6 +122,53 @@ class EventCreate(BaseModel):
     note: Optional[str] = ""
 
 
+class StaffLogin(BaseModel):
+    passcode: str
+
+
+def create_staff_session() -> str:
+    issued_at = str(int(time.time()))
+    signature = hmac.new(
+        STAFF_PASSCODE.encode("utf-8"),
+        issued_at.encode("ascii"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"{issued_at}.{signature}"
+
+
+def has_valid_staff_session(request: Request) -> bool:
+    token = request.cookies.get(STAFF_SESSION_COOKIE, "")
+    try:
+        issued_at_text, signature = token.split(".", 1)
+        if not issued_at_text.isascii() or not issued_at_text.isdecimal():
+            return False
+        issued_at = int(issued_at_text)
+    except ValueError:
+        return False
+
+    now = int(time.time())
+    if issued_at > now or now - issued_at > STAFF_SESSION_MAX_AGE:
+        return False
+
+    expected_signature = hmac.new(
+        STAFF_PASSCODE.encode("utf-8"),
+        issued_at_text.encode("ascii"),
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(
+        signature.encode("utf-8"),
+        expected_signature.encode("ascii"),
+    )
+
+
+def require_staff(request: Request) -> None:
+    if not has_valid_staff_session(request):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Staff authentication required",
+        )
+
+
 def format_shipment(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
     events_rows = conn.execute(
         """
@@ -153,7 +205,8 @@ def generate_unique_code(conn: sqlite3.Connection) -> str:
 
 
 @app.get("/api/shipments")
-def list_shipments():
+def list_shipments(response: Response, _: None = Depends(require_staff)):
+    response.headers["Cache-Control"] = "no-store"
     with get_db() as conn:
         rows = conn.execute("SELECT * FROM shipments ORDER BY rowid DESC").fetchall()
         return [format_shipment(conn, r) for r in rows]
@@ -173,7 +226,7 @@ def get_shipment(tracking_id: str):
 
 
 @app.post("/api/shipments", status_code=201)
-def create_shipment(payload: ShipmentCreate):
+def create_shipment(payload: ShipmentCreate, _: None = Depends(require_staff)):
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     with get_db() as conn:
         code = (payload.tracking_id or "").strip().upper() or generate_unique_code(conn)
@@ -215,7 +268,11 @@ def create_shipment(payload: ShipmentCreate):
 
 
 @app.post("/api/shipments/{tracking_id}/events", status_code=201)
-def add_tracking_event(tracking_id: str, payload: EventCreate):
+def add_tracking_event(
+    tracking_id: str,
+    payload: EventCreate,
+    _: None = Depends(require_staff),
+):
     code = tracking_id.strip().upper()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     with get_db() as conn:
@@ -252,18 +309,51 @@ def add_tracking_event(tracking_id: str, payload: EventCreate):
         return format_shipment(conn, updated_row)
 
 
-security = HTTPBasic()
-
-@app.get("/admin.html")
-def open_admin(credentials: HTTPBasicCredentials = Depends(security)):
-    valid_user = secrets.compare_digest(credentials.username, "kcee")
-    valid_pass = secrets.compare_digest(credentials.password, "055012")
-    if not (valid_user and valid_pass):
+@app.post("/api/staff/login")
+def staff_login(payload: StaffLogin, request: Request):
+    if not hmac.compare_digest(
+        payload.passcode.encode("utf-8"),
+        STAFF_PASSCODE.encode("utf-8"),
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Unauthorized",
-            headers={"WWW-Authenticate": "Basic"},
+            detail="Incorrect passcode",
         )
-    return FileResponse("static/admin.html")
+
+    response = JSONResponse({"authenticated": True})
+    response.headers["Cache-Control"] = "no-store"
+    response.set_cookie(
+        STAFF_SESSION_COOKIE,
+        create_staff_session(),
+        max_age=STAFF_SESSION_MAX_AGE,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="strict",
+        path="/",
+    )
+    return response
+
+
+@app.post("/api/staff/logout", status_code=204)
+def staff_logout(request: Request):
+    response = Response(status_code=204)
+    response.delete_cookie(
+        STAFF_SESSION_COOKIE,
+        path="/",
+        secure=request.url.scheme == "https",
+        httponly=True,
+        samesite="strict",
+    )
+    return response
+
+
+@app.get("/admin.html")
+def open_admin(request: Request):
+    if not has_valid_staff_session(request):
+        return RedirectResponse("/staff-login.html", status_code=303)
+    return FileResponse(
+        STATIC_DIR / "admin.html",
+        headers={"Cache-Control": "no-store"},
+    )
 
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

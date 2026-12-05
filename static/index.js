@@ -227,6 +227,53 @@ if (createShipmentForm) {
   refreshAdminUI();
 }
 
+const staffLoginForm = document.getElementById("staff-login-form");
+if (staffLoginForm) {
+  const passcodeInput = document.getElementById("staff-passcode");
+  const loginFeedback = document.getElementById("login-feedback");
+
+  staffLoginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginFeedback.textContent = "";
+    loginFeedback.classList.remove("error");
+
+    try {
+      const response = await fetch("/api/staff/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: passcodeInput.value })
+      });
+
+      if (!response.ok) {
+        loginFeedback.textContent = "That passcode is not correct. Please try again.";
+        loginFeedback.classList.add("error");
+        passcodeInput.select();
+        return;
+      }
+
+      window.location.assign("/admin.html");
+    } catch (error) {
+      loginFeedback.textContent = "Unable to contact the server. Please try again.";
+      loginFeedback.classList.add("error");
+    }
+  });
+}
+
+const staffLogoutButton = document.getElementById("staff-logout");
+if (staffLogoutButton) {
+  staffLogoutButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/api/staff/logout", { method: "POST" });
+      if (!response.ok) {
+        throw new Error("Sign out failed.");
+      }
+      window.location.replace("/staff-login.html");
+    } catch (error) {
+      window.alert("Unable to sign out. Please try again.");
+    }
+  });
+}
+
 function escapeHtml(str) {
   return String(str)
     .replaceAll("&", "&amp;")

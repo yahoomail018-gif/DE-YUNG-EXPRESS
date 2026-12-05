@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Staff Sign In | De Yung Express</title>
+  <link rel="stylesheet" href="/index.css?v=4" />
+</head>
+<body class="staff-login-page">
+  <main class="staff-login-card">
+    <a class="staff-login-brand" href="/" aria-label="De Yung Express homepage">
+      <span class="staff-brand-badge">DYE</span>
+      <div>
+        <strong>De Yung Express</strong>
+        <span>STAFF DISPATCH PORTAL</span>
+      </div>
+    </a>
+    <h1>Staff sign in</h1>
+    <p>Enter your private passcode to continue to the dispatch portal.</p>
+    <form id="staff-login-form">
+      <div class="form-group">
+        <label for="staff-passcode">Passcode</label>
+        <input
+          type="password"
+          id="staff-passcode"
+          name="passcode"
+          autocomplete="current-password"
+          required
+          autofocus
+        />
+      </div>
+      <button type="submit" class="btn-primary">Continue to Staff Portal</button>
+      <p id="login-feedback" class="login-feedback" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script src="/index.js"></script>
+</body>
+</html>
