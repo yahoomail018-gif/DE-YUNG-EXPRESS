@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De Yung Express Worldwide | Track Your Shipment</title>
+  <link rel="stylesheet" href="/index.css?v=3" />
+</head>
+<body>
+  <!-- Full-Width Red Moving Announcement Bar (Left to Right) -->
+  <div class="top-bar" aria-label="Announcements">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>Nationwide &amp; International Express Delivery</span>
+        <span class="marquee-sep">•</span>
+        <span>Real-Time Web-Based Tracking</span>
+        <span class="marquee-sep">•</span>
+        <span>Dispatch Support: support@deyungexpress.com</span>
+        <span class="marquee-sep">•</span>
+      </div>
+      <div class="marquee-group" aria-hidden="true">
+        <span>Nationwide &amp; International Express Delivery</span>
+        <span class="marquee-sep">•</span>
+        <span>Real-Time Web-Based Tracking</span>
+        <span class="marquee-sep">•</span>
+        <span>Dispatch Support: support@deyungexpress.com</span>
+        <span class="marquee-sep">•</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Wrapper with Floating Pill Navbar -->
+  <div class="hero-wrapper">
+    <div class="container nav-outer">
+      <header class="pill-navbar">
+        <a href="/" class="brand-logo">
+          <span class="brand-title">DYE</span>
+          <span class="brand-sub">EXPRESS</span>
+        </a>
+
+        <nav class="nav-center">
+          <a href="#benefits">About Us</a>
+          <a href="#status-guide">Order Status</a>
+          <a href="#benefits">Services</a>
+          <a href="#contact-footer">Locations</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#track-section" class="btn-nav-red">Track Shipment</a>
+          <a href="#contact-footer" class="btn-nav-outline">Contact Us</a>
+        </div>
+      </header>
+    </div>
+
+    <!-- Split Hero & Track Order Card -->
+    <section id="track-section" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <h1>Track Your Domestic and International Shipments Easily</h1>
+          <p class="hero-subtitle">
+            Enter your shipment's waybill number to get real-time updates.
+          </p>
+        </div>
+
+        <div class="track-card">
+          <h2>Track Order</h2>
+          <form id="track-form" class="search-box">
+            <input
+              type="text"
+              id="tracking-input"
+              placeholder="Enter waybill number (e.g. DYE-1001)"
+              required
+              autocomplete="off"
+            />
+            <button type="submit">Track Now</button>
+          </form>
+          <p id="error-message" class="error-msg hidden"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Live Tracking Result Card (Hidden until a search is made) -->
+    <section id="result-card" class="result-card hidden">
+      <div class="result-header">
+        <div>
+          <span class="label">WAYBILL NUMBER</span>
+          <h3 id="res-tracking-id">DYE-1001</h3>
+        </div>
+        <span id="res-status-badge" class="status-badge">In Transit</span>
+      </div>
+
+      <div class="route-grid">
+        <div class="route-box">
+          <span class="label">ORIGIN</span>
+          <p id="res-origin">—</p>
+        </div>
+        <div class="route-arrow">➔</div>
+        <div class="route-box">
+          <span class="label">DESTINATION</span>
+          <p id="res-destination">—</p>
+        </div>
+      </div>
+
+      <div class="details-row">
+        <div>
+          <span class="label">SENDER</span>
+          <p id="res-sender">—</p>
+        </div>
+        <div>
+          <span class="label">RECEIVER</span>
+          <p id="res-receiver">—</p>
+        </div>
+        <div>
+          <span class="label">PACKAGE DESCRIPTION</span>
+          <p id="res-description">—</p>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <h4>Shipment History</h4>
+      <ul id="timeline-list" class="timeline">
+        <!-- History events populate automatically from index.js -->
+      </ul>
+    </section>
+
+    <!-- Feature Checklist + Visual Showcase Section -->
+    <section id="benefits" class="experience-section">
+      <div class="experience-header">
+        <h2>Elevate your shipment tracking experience with De Yung Express</h2>
+        <p>Enjoy real-time, end-to-end shipment tracking and clear checkpoint updates for all your items when you ship with us.</p>
+      </div>
+
+      <div class="experience-grid">
+        <ul class="check-list">
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Get instant updates on your shipment's location from pickup to delivery.</span>
+          </li>
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Track quickly using your De Yung Express waybill number.</span>
+          </li>
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Receive confirmation once your shipment is completed and delivered.</span>
+          </li>
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Stay informed at every stage—pickup, transit, hub arrival, and drop-off.</span>
+          </li>
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Know the exact hub and status of your package at any moment.</span>
+          </li>
+          <li>
+            <span class="double-check" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 12.5L6.5 17L15 8.5" stroke="#d32f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 12.5L13 17L21.5 8.5" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Enjoy full tracking whether it's intracity, interstate, or international delivery.</span>
+          </li>
+        </ul>
+
+        <!-- Parcel Box & Live Mobile Tracking Illustration -->
+        <div class="experience-visual" aria-hidden="true">
+          <div class="parcel-showcase">
+            <!-- Branded Kraft Parcel Box -->
+            <div class="kraft-box">
+              <div class="kraft-tape"></div>
+              <div class="kraft-stamp">
+                <strong>DYE</strong>
+                <span>EXPRESS</span>
+              </div>
+              <div class="kraft-barcode">|||| ||| || ||||</div>
+            </div>
+
+            <!-- Live Mobile Tracker Card -->
+            <div class="phone-mockup">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="phone-header">
+                  <span class="phone-badge">DYE TRACKER</span>
+                  <span class="phone-live">● LIVE</span>
+                </div>
+                <div class="phone-waybill">
+                  <small>ACTIVE WAYBILL</small>
+                  <strong>DYE-1001</strong>
+                </div>
+                <div class="phone-tiles">
+                  <div class="tile tile-blue">
+                    <span>DOMESTIC</span>
+                    <strong>Express</strong>
+                  </div>
+                  <div class="tile tile-peach">
+                    <span>GLOBAL</span>
+                    <strong>Air Freight</strong>
+                  </div>
+                  <div class="tile tile-pink">
+                    <span>HUB SCAN</span>
+                    <strong>Verified</strong>
+                  </div>
+                  <div class="tile tile-mint">
+                    <span>DISPATCH</span>
+                    <strong>On Route</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Know the Meaning of Your Order Status (5-Column Layout) -->
+    <section id="status-guide" class="status-guide-section">
+      <h2 class="status-guide-heading">Know the Meaning of Your Order Status</h2>
+
+      <div class="status-five-grid">
+        <!-- 1. Order Received / Created -->
+        <div class="status-col">
+          <div class="status-icon-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6L8 15V33L24 42L40 33V15L24 6Z" fill="#d32f2f"/>
+              <path d="M24 6L8 15L24 24L40 15L24 6Z" fill="#ef4444"/>
+              <path d="M16 10.5L32 19.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Order Created</h3>
+          <p>We've received your order and it's being processed by De Yung Express.</p>
+        </div>
+
+        <!-- 2. Order Picked Up -->
+        <div class="status-col">
+          <div class="status-icon-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="12" r="5" fill="#111827"/>
+              <path d="M18 8H31L29 11H18V8Z" fill="#d32f2f"/>
+              <path d="M15 24C15 20.6863 17.6863 18 21 18H27C30.3137 18 33 20.6863 33 24V40H15V24Z" fill="#111827"/>
+              <rect x="13" y="24" width="13" height="11" rx="2" fill="#d32f2f" stroke="#ffffff" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <h3>Picked Up</h3>
+          <p>A De Yung Express rider has picked up your shipment from the sender's location.</p>
+        </div>
+
+        <!-- 3. In Transit -->
+        <div class="status-col">
+          <div class="status-icon-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <path d="M11 8C7.68629 8 5 10.6863 5 14C5 18.5 11 24 11 24C11 24 17 18.5 17 14C17 10.6863 14.3137 8 11 8Z" fill="#d32f2f"/>
+              <circle cx="11" cy="14" r="2.2" fill="#ffffff"/>
+              <path d="M12 27H32C35.3137 27 38 29.6863 38 33C38 36.3137 35.3137 39 32 39H24" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M24 16L16 20.5V29.5L24 34L32 29.5V20.5L24 16Z" fill="#d32f2f"/>
+              <path d="M16 20.5L24 25L32 20.5" stroke="#ffffff" stroke-width="1.8"/>
+              <circle cx="24" cy="39" r="3.5" fill="#d32f2f"/>
+            </svg>
+          </div>
+          <h3>In Transit</h3>
+          <p>Your package is safely on its way to the destination hub.</p>
+        </div>
+
+        <!-- 4. Out for Delivery -->
+        <div class="status-col">
+          <div class="status-icon-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <line x1="4" y1="16" x2="12" y2="16" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="6" y1="22" x2="12" y2="22" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="8" y1="28" x2="12" y2="28" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="13" y="14" width="18" height="17" rx="2" fill="#111827"/>
+              <path d="M31 20H38L42 25V31H31V20Z" fill="#d32f2f"/>
+              <circle cx="19" cy="33" r="4" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+              <circle cx="36" cy="33" r="4" fill="#ffffff" stroke="#d32f2f" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <h3>Out for Delivery</h3>
+          <p>Our delivery partner is en route to drop your package at the recipient's address.</p>
+        </div>
+
+        <!-- 5. Delivered -->
+        <div class="status-col">
+          <div class="status-icon-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <line x1="4" y1="16" x2="11" y2="16" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="6" y1="22" x2="11" y2="22" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="8" y1="28" x2="11" y2="28" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M24 10L12 16.5V30.5L24 37L36 30.5V16.5L24 10Z" fill="#111827"/>
+              <path d="M12 16.5L24 23L36 16.5" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="34" cy="32" r="7" fill="#d32f2f" stroke="#ffffff" stroke-width="2"/>
+              <path d="M31 32L33 34L37.5 29.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Delivered</h3>
+          <p>Your package has been successfully delivered to the recipient.</p>
+        </div>
+      </div>
+
+      <!-- For Any Queries -->
+      <div class="queries-block">
+        <h3>For any queries</h3>
+        <p>Email: <a href="mailto:support@deyungexpress.com">support@deyungexpress.com</a></p>
+        <p>Dispatch Hours: Mon – Sat, 8:00 AM – 6:00 PM</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Corporate Footer (Untouched) -->
+  <footer id="contact-footer" class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-badge">DYE</span>
+          <div>
+            <h4>De Yung Express</h4>
+            <p class="tagline">WORLDWIDE LOGISTICS</p>
+          </div>
+        </div>
+        <p class="footer-about">
+          Reliable parcel, document, and freight logistics connecting businesses and individuals nationwide and across borders.
+        </p>
+      </div>
+
+      <div>
+        <h5>Quick Links</h5>
+        <ul class="footer-links">
+          <li><a href="#track-section">Track a Waybill</a></li>
+          <li><a href="#status-guide">Order Status Guide</a></li>
+          <li><a href="#contact-footer">Customer Support</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5>Customer Support</h5>
+        <ul class="footer-links">
+          <li>Hours: Mon – Sat, 8:00 AM – 6:00 PM</li>
+          <li>Email: support@deyungexpress.com</li>
+          <li>Dispatch Hub: Enugu &amp; Lagos Corridor</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2026 De Yung Express Worldwide. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal | De Yung Express Worldwide</title>
+  <link rel="stylesheet" href="/index.css?v=3" />
+</head>
+<body class="staff-page">
+  <header class="staff-navbar">
+    <div class="container staff-nav-content">
+      <a class="staff-brand" href="admin.html" aria-label="De Yung Express staff portal">
+        <span class="staff-brand-badge">DYE</span>
+        <div>
+          <strong>De Yung Express</strong>
+          <span>STAFF DISPATCH PORTAL</span>
+        </div>
+      </a>
+      <nav class="staff-nav" aria-label="Portal navigation">
+        <a href="index.html">Customer Tracker</a>
+        <a href="admin.html" class="active" aria-current="page">Staff Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container staff-main">
+    <div class="staff-page-heading">
+      <div>
+        <p class="staff-eyebrow">Operations dashboard</p>
+        <h1>Shipment Management</h1>
+      </div>
+      <span class="system-status"><span aria-hidden="true"></span> System operational</span>
+    </div>
+    <div class="admin-grid">
+      <!-- Create Shipment -->
+      <section class="panel">
+        <h2>Create New Shipment</h2>
+        <form id="create-shipment-form">
+          <div class="form-group">
+            <label for="tracking-code">Tracking Number (leave blank to auto-generate)</label>
+            <input type="text" id="tracking-code" placeholder="e.g. DYE-1002" />
+          </div>
+          <div class="form-group">
+            <label for="sender-name">Sender Name</label>
+            <input type="text" id="sender-name" placeholder="e.g. Chinedu Okafor" required />
+          </div>
+          <div class="form-group">
+            <label for="receiver-name">Receiver Name</label>
+            <input type="text" id="receiver-name" placeholder="e.g. Amaka Nwosu" required />
+          </div>
+          <div class="form-group">
+            <label for="origin">Origin</label>
+            <input type="text" id="origin" placeholder="e.g. Nsukka, Enugu" required />
+          </div>
+          <div class="form-group">
+            <label for="destination">Destination</label>
+            <input type="text" id="destination" placeholder="e.g. Ikeja, Lagos" required />
+          </div>
+          <div class="form-group">
+            <label for="description">Package Description</label>
+            <input type="text" id="description" placeholder="e.g. 2x Electronics Cartons" required />
+          </div>
+          <button type="submit" class="btn-primary">Create Shipment</button>
+          <p id="create-feedback" class="feedback"></p>
+        </form>
+      </section>
+
+      <!-- Add Checkpoint / Update Status -->
+      <section class="panel">
+        <h2>Add Tracking Update</h2>
+        <form id="update-status-form">
+          <div class="form-group">
+            <label for="update-tracking-id">Select Shipment</label>
+            <select id="update-tracking-id" required></select>
+          </div>
+          <div class="form-group">
+            <label for="new-status">New Status</label>
+            <select id="new-status" required>
+              <option value="Order Created">Order Created</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Arrived at Hub">Arrived at Hub</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="event-location">Location / Hub</label>
+            <input type="text" id="event-location" placeholder="e.g. Enugu Sorting Hub" required />
+          </div>
+          <div class="form-group">
+            <label for="event-note">Status Note (optional)</label>
+            <input type="text" id="event-note" placeholder="e.g. Bagged for night linehaul" />
+          </div>
+          <button type="submit" class="btn-secondary">Post Tracking Update</button>
+          <p id="update-feedback" class="feedback"></p>
+        </form>
+      </section>
+    </div>
+
+    <!-- All Shipments Overview -->
+    <section class="panel">
+      <h2>Active Shipments</h2>
+      <div class="shipment-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tracking ID</th>
+              <th>Route</th>
+              <th>Current Status</th>
+              <th>Last Location</th>
+            </tr>
+          </thead>
+          <tbody id="shipments-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 De Yung Express Worldwide. Internal Dispatch System.</p>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>
