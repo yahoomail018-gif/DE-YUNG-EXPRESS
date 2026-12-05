@@ -10,7 +10,9 @@ async function fetchAllShipments() {
 }
 
 async function fetchShipmentById(trackingId) {
-  const res = await fetch(`/api/shipments/${encodeURIComponent(trackingId)}`);
+  const res = await fetch(`/api/shipments/${encodeURIComponent(trackingId)}`, {
+    cache: "no-store"
+  });
   if (res.status === 404) {
     return null;
   }
@@ -101,6 +103,7 @@ if (createShipmentForm) {
   const updateStatusForm = document.getElementById("update-status-form");
   const selectShipment = document.getElementById("update-tracking-id");
   const shipmentsTbody = document.getElementById("shipments-tbody");
+  const shipmentsFeedback = document.getElementById("shipments-feedback");
   const createFeedback = document.getElementById("create-feedback");
   const updateFeedback = document.getElementById("update-feedback");
 
@@ -127,6 +130,7 @@ if (createShipmentForm) {
           <td>${escapeHtml(s.origin)} → ${escapeHtml(s.destination)}</td>
           <td>${escapeHtml(s.currentStatus)}</td>
           <td>${escapeHtml(s.lastLocation)}</td>
+          <td><button type="button" class="btn-delete" data-tracking-id="${escapeHtml(s.trackingId)}">Delete</button></td>
         `;
         shipmentsTbody.appendChild(tr);
       });
@@ -135,6 +139,39 @@ if (createShipmentForm) {
       createFeedback.classList.add("error");
     }
   }
+
+  shipmentsTbody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-tracking-id]");
+    if (!button) return;
+
+    const trackingId = button.dataset.trackingId;
+    if (!window.confirm(`Permanently delete shipment ${trackingId} and its tracking history? This cannot be undone.`)) {
+      return;
+    }
+
+    shipmentsFeedback.textContent = "";
+    shipmentsFeedback.classList.remove("error");
+    button.disabled = true;
+
+    try {
+      const response = await fetch(`/api/shipments/${encodeURIComponent(trackingId)}`, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || `Failed to delete shipment (${response.status}).`);
+      }
+
+      button.closest("tr").remove();
+      await refreshAdminUI();
+      shipmentsFeedback.textContent = `Shipment ${trackingId} and its tracking history were permanently deleted.`;
+    } catch (error) {
+      shipmentsFeedback.textContent = error.message;
+      shipmentsFeedback.classList.add("error");
+      button.disabled = false;
+    }
+  });
 
   createShipmentForm.addEventListener("submit", async (e) => {
     e.preventDefault();

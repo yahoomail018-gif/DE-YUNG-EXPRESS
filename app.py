@@ -213,16 +213,43 @@ def list_shipments(response: Response, _: None = Depends(require_staff)):
 
 
 @app.get("/api/shipments/{tracking_id}")
-def get_shipment(tracking_id: str):
+def get_shipment(tracking_id: str, response: Response):
     code = tracking_id.strip().upper()
+    response.headers["Cache-Control"] = "no-store"
     with get_db() as conn:
         row = conn.execute(
             "SELECT * FROM shipments WHERE UPPER(tracking_id) = ?",
             (code,),
         ).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Shipment not found")
+            raise HTTPException(
+                status_code=404,
+                detail="Shipment not found",
+                headers={"Cache-Control": "no-store"},
+            )
         return format_shipment(conn, row)
+
+
+@app.delete("/api/shipments/{tracking_id}", status_code=204)
+def delete_shipment(tracking_id: str, _: None = Depends(require_staff)):
+    code = tracking_id.strip().upper()
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT tracking_id FROM shipments WHERE UPPER(tracking_id) = ?",
+            (code,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Shipment not found")
+
+        conn.execute(
+            "DELETE FROM tracking_events WHERE tracking_id = ?",
+            (row["tracking_id"],),
+        )
+        conn.execute(
+            "DELETE FROM shipments WHERE tracking_id = ?",
+            (row["tracking_id"],),
+        )
+    return Response(status_code=204)
 
 
 @app.post("/api/shipments", status_code=201)
