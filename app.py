@@ -16,7 +16,7 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "tracking.db"
 STATIC_DIR = BASE_DIR / "static"
-STAFF_PASSCODE = os.environ.get("STAFF_PASSCODE") or "MY_SECRET_PASSCODE"
+STAFF_PASSCODE = os.environ.get("STAFF_PASSCODE") or "055012"
 STAFF_SESSION_COOKIE = "staff_session"
 STAFF_SESSION_MAX_AGE = 8 * 60 * 60
 
